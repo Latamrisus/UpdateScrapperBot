@@ -13,17 +13,17 @@ install: ## Install dependencies
 
 .PHONY: format
 format: ## Run linters in format mode
-	$(POETRY_RUN) black ./src ./tests
-	$(POETRY_RUN) ruff check --fix ./src ./tests
-	$(POETRY_RUN) mypy ./src ./tests
-	$(POETRY_RUN) pytest --dead-fixtures --dup-fixtures
+	$(POETRY_RUN) black ./bot_service ./common ./scrapper_service
+	$(POETRY_RUN) ruff check --fix ./bot_service ./common ./scrapper_service
+	$(POETRY_RUN) mypy --explicit-package-bases ./bot_service ./common ./scrapper_service
+	PYTHONPATH=./ $(POETRY_RUN)  pytest --dead-fixtures --dup-fixtures
 
 .PHONY: lint
 lint: ## Run linters in check mode
-	$(POETRY_RUN) black --check ./src ./tests
-	$(POETRY_RUN) ruff check ./src ./tests
-	$(POETRY_RUN) mypy ./src ./tests
-	$(POETRY_RUN) pytest --dead-fixtures --dup-fixtures
+	$(POETRY_RUN) black --check ./bot_service ./common ./scrapper_service
+	$(POETRY_RUN) ruff check ./bot_service ./common ./scrapper_service
+	$(POETRY_RUN) mypy --explicit-package-bases ./bot_service ./common ./scrapper_service
+	PYTHONPATH=./ $(POETRY_RUN) pytest --dead-fixtures --dup-fixtures
 
 .PHONY: test
 test: ## Runs pytest with coverage
@@ -36,3 +36,21 @@ sync:
 	git push --progress --porcelain task-3 refs/heads/master:master -f
 	git push --progress --porcelain task-4 refs/heads/master:master -f
 	git push --progress --porcelain task-5 refs/heads/master:master -f
+
+.PHONY: down
+down:
+	docker compose down
+
+
+.PHONY: build
+build:
+	docker compose up --build
+
+
+.PHONY: remove
+remove:
+	docker compose down -v --remove-orphans
+
+.PHONY: mypy
+mypy:
+	$(POETRY_RUN) mypy --explicit-package-bases ./bot_service ./common ./scrapper_service
