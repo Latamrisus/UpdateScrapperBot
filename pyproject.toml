@@ -11,7 +11,14 @@ python = "^3.11"
 telethon = "^1.38.1"
 pydantic-settings = "^2.7.1"
 fastapi = "^0.115.8"
+SQLAlchemy = "^2.0"
+alembic = "^1.7.0"
 uvicorn = "^0.34.0"
+asyncpg = "^0.30.0"
+testcontainers = "^4.10.0"
+confluent-kafka = "^2.10.0"
+redis = "^6.2.0"
+greenlet = "^3.2.3"
 
 [tool.poetry.dev-dependencies]
 black = "^24.8.0"
@@ -64,6 +71,10 @@ lint.ignore = [
     "D404",
     "S101",
     "RET505",
+    "N999",
+]
+extend-exclude = [
+  "scrapper_service/migrations/**",
 ]
 
 [tool.ruff.lint.isort]
@@ -79,7 +90,7 @@ max-public-methods = 5
 max-statements = 40
 
 [tool.mypy]
-disable_error_code = ["import-untyped", "unused-ignore"]
+disable_error_code = ["import-untyped", "unused-ignore", "import-not-found"]
 disallow_any_generics = true
 disallow_subclassing_any = true
 disallow_untyped_calls = true
@@ -94,9 +105,10 @@ warn_return_any = true
 warn_no_return = true
 implicit_reexport = false
 strict_equality = true
+plugins = ["sqlalchemy.ext.mypy.plugin", "pydantic.mypy"]
 
 
 [[tool.mypy.overrides]]
-module = ["tests.*"]
+module = ["tests.*", "scrapper_service.migrations.*"]
 disallow_untyped_defs = false
 disallow_incomplete_defs = false

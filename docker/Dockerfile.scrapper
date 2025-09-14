@@ -1,0 +1,29 @@
+FROM python:3.12-slim
+
+WORKDIR /app
+
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONPATH=/app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential
+
+RUN pip install --upgrade pip
+RUN pip install poetry==1.8.0
+
+COPY pyproject.toml poetry.lock /app/
+
+RUN poetry config virtualenvs.in-project true
+
+RUN poetry install
+
+COPY bot_service/       /app/bot_service/
+COPY scrapper_service/  /app/scrapper_service/
+COPY common/            /app/common/
+
+
+COPY scrapper_entrypoint.sh /app/scrapper_entrypoint.sh
+RUN chmod +x /app/scrapper_entrypoint.sh
+
+ENTRYPOINT ["/app/scrapper_entrypoint.sh"]

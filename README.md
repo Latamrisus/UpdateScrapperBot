@@ -45,7 +45,7 @@ curl -sSL https://install.python-poetry.org | python3 -
 To start the application, use the following command:
 
 ```bash
-poetry run python -m src.main
+make build
 ```
 
 ## Testing
